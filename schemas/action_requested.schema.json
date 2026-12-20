@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ActionRequested",
+  "type": "object",
+  "required": ["decisionId", "actionId", "tier", "target", "severity", "requestedAt"],
+  "properties": {
+    "decisionId": { "type": "string", "pattern": "^0x[a-fA-F0-9]{64}$" },
+    "actionId": { "type": "integer", "minimum": 1 },
+    "tier": { "type": "string", "enum": ["Monitor", "RateLimit", "BlockIP"] },
+    "target": { "type": "string", "minLength": 1 },
+    "severity": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "requestedAt": { "type": "integer", "minimum": 0 }
+  },
+  "additionalProperties": false
+}
