@@ -4,13 +4,21 @@ pragma solidity ^0.8.24;
 import "./IAgentRegistry.sol";
 import "./IResponsePlaybook.sol";
 
+/// @title ResponsePlaybook (SP22 · SOAR Playbooks)
+/// @notice Turns a confirmed consensus Decision into a bounded, tiered security response.
+/// @dev Enforces three core invariants:
+///      1. Consensus Exclusivity: only `consensusContract` may call `trigger()`.
+///      2. Replay Impossible: each `decisionId` is processed at most once.
+///      3. Executed-Once: each `actionId` transitions `None -> Requested -> Executed` (terminal).
 contract ResponsePlaybook is IResponsePlaybook {
     address public immutable consensusContract;
     IAgentRegistry public immutable registry;
 
     uint256 public actionCount;
+    uint256 public executedCount;
     mapping(uint256 => PlaybookAction) public actions;
     mapping(bytes32 => bool) public processedDecisions;
+    mapping(ActionTier => uint256) public tierCounts;
 
     error ZeroAddress();
     error NotConsensus(address caller);
@@ -39,6 +47,7 @@ contract ResponsePlaybook is IResponsePlaybook {
         registry = IAgentRegistry(_registry);
     }
 
+    /// @notice Maps confirmed severity (1..5) to bounded autonomy tier.
     function selectTier(uint8 severity) public pure returns (ActionTier) {
         if (severity < 1 || severity > 5) revert InvalidSeverity(severity);
         if (severity <= 2) return ActionTier.Monitor;
@@ -46,6 +55,7 @@ contract ResponsePlaybook is IResponsePlaybook {
         return ActionTier.BlockIP;
     }
 
+    /// @notice Triggered exclusively by the consensus contract on a confirmed Decision.
     function trigger(
         bytes32 decisionId,
         string calldata target,
@@ -58,8 +68,10 @@ contract ResponsePlaybook is IResponsePlaybook {
 
         ActionTier tier = selectTier(severity);
 
+        // Checks-Effects-Interactions: commit state updates before emitting event
         processedDecisions[decisionId] = true;
         actionId = ++actionCount;
+        tierCounts[tier] += 1;
         uint64 nowTs = uint64(block.timestamp);
 
         actions[actionId] = PlaybookAction({
@@ -78,6 +90,7 @@ contract ResponsePlaybook is IResponsePlaybook {
         emit ActionRequested(decisionId, actionId, tier, target, severity, nowTs);
     }
 
+    /// @notice Called exactly once by an active Responder after off-chain enforcement.
     function reportExecuted(
         uint256 actionId,
         bool success,
@@ -95,6 +108,7 @@ contract ResponsePlaybook is IResponsePlaybook {
         act.success = success;
         act.resultHash = resultHash;
         act.executedAt = nowTs;
+        executedCount += 1;
 
         emit ActionExecuted(
             act.decisionId,
@@ -104,5 +118,15 @@ contract ResponsePlaybook is IResponsePlaybook {
             resultHash,
             nowTs
         );
+    }
+
+    /// @notice Returns the full PlaybookAction record for `actionId`.
+    function getAction(uint256 actionId) external view returns (PlaybookAction memory) {
+        return actions[actionId];
+    }
+
+    /// @notice Returns true iff `decisionId` has already triggered a playbook action.
+    function isDecisionProcessed(bytes32 decisionId) external view returns (bool) {
+        return processedDecisions[decisionId];
     }
 }

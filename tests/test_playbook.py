@@ -8,7 +8,7 @@ from eth_tester.exceptions import TransactionFailed
 REVERT_ERRORS = (ContractLogicError, TransactionFailed)
 CONTRACTS_DIR = Path(__file__).resolve().parent.parent / "contracts"
 
-MOCK_REGISTRY_SOL = '''
+MOCK_REGISTRY_SOL = """
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.24;
 
@@ -17,32 +17,41 @@ contract MockRegistry {
     function setActive(address a, bool ok) external { active[a] = ok; }
     function isActive(address a) external view returns (bool) { return active[a]; }
 }
-'''
+"""
+
+
+def _ensure_solc(version: str = "0.8.24") -> None:
+    installed = {str(v) for v in solcx.get_installed_solc_versions()}
+    if version not in installed:
+        solcx.install_solc(version)
+    solcx.set_solc_version(version)
 
 
 @pytest.fixture(scope="module")
 def compiled():
-    solcx.install_solc("0.8.24")
-    solcx.set_solc_version("0.8.24")
+    _ensure_solc("0.8.24")
 
-    playbook_out = solcx.compile_files(
-        [str(CONTRACTS_DIR / "ResponsePlaybook.sol")],
-        output_values=["abi", "bin"],
-        solc_version="0.8.24",
-        evm_version="paris",
-        base_path=str(CONTRACTS_DIR),
-        allow_paths=str(CONTRACTS_DIR),
+    sources = {
+        "IAgentRegistry.sol": {"content": (CONTRACTS_DIR / "IAgentRegistry.sol").read_text(encoding="utf-8")},
+        "IResponsePlaybook.sol": {"content": (CONTRACTS_DIR / "IResponsePlaybook.sol").read_text(encoding="utf-8")},
+        "ResponsePlaybook.sol": {"content": (CONTRACTS_DIR / "ResponsePlaybook.sol").read_text(encoding="utf-8")},
+        "MockRegistry.sol": {"content": MOCK_REGISTRY_SOL},
+    }
+    standard_input = {
+        "language": "Solidity",
+        "sources": sources,
+        "settings": {
+            "evmVersion": "paris",
+            "outputSelection": {"*": {"*": ["abi", "evm.bytecode.object"]}},
+        },
+    }
+    out = solcx.compile_standard(standard_input, solc_version="0.8.24")["contracts"]
+    pb_raw = out["ResponsePlaybook.sol"]["ResponsePlaybook"]
+    reg_raw = out["MockRegistry.sol"]["MockRegistry"]
+    return (
+        {"abi": pb_raw["abi"], "bin": pb_raw["evm"]["bytecode"]["object"]},
+        {"abi": reg_raw["abi"], "bin": reg_raw["evm"]["bytecode"]["object"]},
     )
-    reg_out = solcx.compile_source(
-        MOCK_REGISTRY_SOL,
-        output_values=["abi", "bin"],
-        solc_version="0.8.24",
-        evm_version="paris",
-    )
-
-    pb_key = [k for k in playbook_out if k.endswith(":ResponsePlaybook")][0]
-    reg_key = [k for k in reg_out if k.endswith(":MockRegistry")][0]
-    return playbook_out[pb_key], reg_out[reg_key]
 
 
 @pytest.fixture()
