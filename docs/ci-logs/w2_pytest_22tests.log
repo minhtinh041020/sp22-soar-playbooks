@@ -1,0 +1,36 @@
+﻿============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.2.0, pluggy-1.7.0 -- D:\Home\tinh\Học\Blockchain\.venv_sp22\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Home\tinh\Học\Blockchain\sp22-soar-playbooks
+collecting ... collected 22 items
+
+tests/test_attacks_and_invariants.py::test_e2e_consensus_to_playbook_and_responder[2-1] PASSED [  4%]
+tests/test_attacks_and_invariants.py::test_e2e_consensus_to_playbook_and_responder[4-2] PASSED [  9%]
+tests/test_attacks_and_invariants.py::test_e2e_consensus_to_playbook_and_responder[5-3] PASSED [ 13%]
+tests/test_attacks_and_invariants.py::test_rejected_alert_never_triggers_playbook PASSED [ 18%]
+tests/test_attacks_and_invariants.py::test_single_vote_below_quorum_never_triggers_playbook PASSED [ 22%]
+tests/test_attacks_and_invariants.py::test_reporter_cannot_self_vote_and_duplicate_vote_reverts PASSED [ 27%]
+tests/test_attacks_and_invariants.py::test_prompt_injected_agent_cannot_bypass_consensus PASSED [ 31%]
+tests/test_attacks_and_invariants.py::test_constructor_zero_address_reverts PASSED [ 36%]
+tests/test_attacks_and_invariants.py::test_empty_target_reverts PASSED   [ 40%]
+tests/test_attacks_and_invariants.py::test_nonexistent_action_report_reverts PASSED [ 45%]
+tests/test_attacks_and_invariants.py::test_revoked_responder_midflight_blocked PASSED [ 50%]
+tests/test_attacks_and_invariants.py::test_race_two_responders_only_first_succeeds PASSED [ 54%]
+tests/test_attacks_and_invariants.py::test_batch_invariants_and_tier_accounting PASSED [ 59%]
+tests/test_playbook.py::test_tier_selection[1-1] PASSED                  [ 63%]
+tests/test_playbook.py::test_tier_selection[2-1] PASSED                  [ 68%]
+tests/test_playbook.py::test_tier_selection[3-2] PASSED                  [ 72%]
+tests/test_playbook.py::test_tier_selection[4-2] PASSED                  [ 77%]
+tests/test_playbook.py::test_tier_selection[5-3] PASSED                  [ 81%]
+tests/test_playbook.py::test_invalid_severity_reverts PASSED             [ 86%]
+tests/test_playbook.py::test_only_consensus_can_trigger PASSED           [ 90%]
+tests/test_playbook.py::test_replay_impossible PASSED                    [ 95%]
+tests/test_playbook.py::test_executed_once_and_active_responder_only PASSED [100%]
+
+============================== warnings summary ===============================
+..\.venv_sp22\Lib\site-packages\websockets\legacy\__init__.py:6
+  D:\Home\tinh\Học\Blockchain\.venv_sp22\Lib\site-packages\websockets\legacy\__init__.py:6: DeprecationWarning: websockets.legacy is deprecated; see https://websockets.readthedocs.io/en/stable/howto/upgrade.html for upgrade instructions
+    warnings.warn(  # deprecated in 14.0 - 2024-11-09
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 22 passed, 1 warning in 9.69s ========================
