@@ -1,0 +1,20 @@
+# SP22 · SOAR Playbooks — M1 (Week 1) Pytest Log Snapshot
+# Commit verified: e2473d8 (feat(sp22): add M1 design doc, interface, skeleton, tests and CI)
+# Environment: Python 3.11.9, pytest 9.2.0, solc 0.8.24 (evm_version=paris), web3.py + eth-tester (py-evm)
+# Note: Saved in-repo as direct verifiable evidence of all 9 M1 unit tests per GVHD review (21/12/2026).
+
+============================= test session starts =============================
+platform win32 -- Python 3.11.9, pytest-9.2.0, pluggy-1.7.0
+collecting ... collected 9 items
+
+tests/test_playbook.py::test_tier_selection[1-1] PASSED                  [ 11%]
+tests/test_playbook.py::test_tier_selection[2-1] PASSED                  [ 22%]
+tests/test_playbook.py::test_tier_selection[3-2] PASSED                  [ 33%]
+tests/test_playbook.py::test_tier_selection[4-2] PASSED                  [ 44%]
+tests/test_playbook.py::test_tier_selection[5-3] PASSED                  [ 55%]
+tests/test_playbook.py::test_invalid_severity_reverts PASSED             [ 66%]
+tests/test_playbook.py::test_only_consensus_can_trigger PASSED           [ 77%]
+tests/test_playbook.py::test_replay_impossible PASSED                    [ 88%]
+tests/test_playbook.py::test_executed_once_and_active_responder_only PASSED [100%]
+
+============================== 9 passed in 3.35s ==============================
