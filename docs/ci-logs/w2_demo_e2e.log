@@ -1,0 +1,19 @@
+﻿=== SP22 SOAR PLAYBOOKS END-TO-END DEMO ===
+Deploy gas -> Registry: 269,278 | Consensus: 1,553,819 | Playbook: 1,661,466
+[Action #1] sev=2 -> tier=Monitor   -> cmd='ENABLE_DEEP_LOGGING target=198.51.100.10' -> EXECUTED
+[Action #2] sev=4 -> tier=RateLimit -> cmd='APPLY_TOKEN_BUCKET_100RPM target=198.51.100.20' -> EXECUTED
+[Action #3] sev=5 -> tier=BlockIP   -> cmd='IPTABLES_DROP_SRC_IP target=203.0.113.9' -> EXECUTED
+
+--- Security & Attack Resistance Checks ---
+[PASS] Verified: Rejected alert (quorum=2 rejections) did not trigger playbook
+[PASS] Blocked: Unauthorized direct trigger()
+[PASS] Blocked: Duplicate reportExecuted()
+[PASS] Blocked: Inactive attacker reportExecuted()
+
+--- Measured Gas Summary ---
+Action   Sev   Tier       Confirm+Trigger Gas    reportExecuted Gas
+#1       2     Monitor    240,543                89,882
+#2       4     RateLimit  223,472                72,782
+#3       5     BlockIP    223,462                72,782
+
+DEMO PASSED: 3/3 actions executed once, 4/4 security checks verified.

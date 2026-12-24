@@ -16,5 +16,27 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-      - name: Run unit tests
-        run: pytest -v
+      - name: Run unit, integration, attack & invariant tests
+        run: |
+          mkdir -p ci_logs
+          pytest -v | tee ci_logs/pytest.log
+      - name: Run end-to-end SOAR demo
+        run: |
+          python scripts/demo_e2e.py | tee ci_logs/demo_e2e.log
+      - name: Publish CI logs to Job Summary
+        if: always()
+        run: |
+          echo "### SP22 Pytest Results" >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          cat ci_logs/pytest.log >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          echo "### SP22 End-to-End SOAR Demo" >> "$GITHUB_STEP_SUMMARY"
+          echo '```text' >> "$GITHUB_STEP_SUMMARY"
+          cat ci_logs/demo_e2e.log >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload CI log artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sp22-ci-logs
+          path: ci_logs/
